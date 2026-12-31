@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Indeks DATA GITHUB</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #111827;
+      --panel-2: #151f33;
+      --border: #243044;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #fb7185;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(900px 500px at 10% -10%, rgba(56,189,248,.16), transparent 60%),
+        radial-gradient(800px 500px at 100% 0%, rgba(34,197,94,.10), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 18px 48px; }
+
+    .hero {
+      display: flex; justify-content: space-between; gap: 18px; align-items: flex-start;
+      padding: 24px;
+      background: linear-gradient(135deg, rgba(17,24,39,.96), rgba(21,31,51,.92));
+      border: 1px solid var(--border); border-radius: 20px;
+      box-shadow: 0 18px 50px rgba(0,0,0,.28);
+    }
+    .eyebrow {
+      margin: 0 0 8px; color: var(--accent); font-size: 12px;
+      letter-spacing: .14em; text-transform: uppercase; font-weight: 700;
+    }
+    h1 { margin: 0; font-size: clamp(26px, 4vw, 42px); line-height: 1.05; }
+    .sub { margin: 12px 0 0; color: var(--muted); max-width: 720px; line-height: 1.55; }
+    .hero-badge {
+      flex: 0 0 auto; padding: 9px 12px; border-radius: 999px;
+      border: 1px solid rgba(56,189,248,.35);
+      background: rgba(56,189,248,.10); color: #bae6fd;
+      font-size: 12px; font-weight: 700; white-space: nowrap;
+    }
+
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px; margin: 18px 0;
+    }
+    .stat {
+      padding: 14px; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 14px;
+    }
+    .stat b { display: block; font-size: 24px; color: #fff; }
+    .stat span { color: var(--muted); font-size: 12px; }
+
+    .toolbar { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 18px 0 22px; }
+    #search {
+      width: 100%; padding: 13px 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: #0f172a;
+      color: var(--text); outline: none; font-size: 14px;
+    }
+    #search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56,189,248,.14); }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter {
+      border: 1px solid var(--border); background: var(--panel);
+      color: var(--muted); padding: 9px 12px; border-radius: 999px;
+      cursor: pointer; font-size: 13px; font-weight: 600; transition: .18s ease;
+    }
+    .filter span { opacity: .7; margin-left: 4px; font-size: 11px; }
+    .filter:hover { color: #fff; border-color: #3b4b65; }
+    .filter.active {
+      color: #03111c;
+      background: linear-gradient(135deg, #7dd3fc, #38bdf8);
+      border-color: transparent;
+    }
+
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, var(--panel), var(--panel-2));
+      border: 1px solid var(--border); border-radius: 18px;
+      padding: 16px; display: flex; flex-direction: column; gap: 10px;
+      min-height: 240px; box-shadow: 0 10px 28px rgba(0,0,0,.18);
+    }
+
+    /* ==== THUMBNAIL GAMBAR ==== */
+    .thumb-wrap {
+      width: 100%; aspect-ratio: 16 / 10;
+      border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .thumb {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .thumb-fallback {
+      color: #64748b; font-size: 12px; text-align: center;
+      padding: 12px; line-height: 1.5;
+      display: flex; flex-direction: column; gap: 4px; align-items: center;
+    }
+    .thumb-fallback::before {
+      content: "🖼️"; font-size: 26px;
+    }
+
+    .card-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; padding: 5px 8px;
+      border-radius: 999px;
+      background: rgba(56,189,248,.12);
+      border: 1px solid rgba(56,189,248,.28);
+      color: #bae6fd; font-size: 11px; font-weight: 700;
+    }
+    .num { color: #64748b; font-size: 12px; font-weight: 700; }
+
+    .card h2 { margin: 2px 0 0; font-size: 18px; line-height: 1.25; }
+    .email { margin: 0; color: var(--muted); font-size: 12px; word-break: break-all; }
+    .email strong { color: #cbd5e1; font-weight: 700; }
+
+    .open {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      width: fit-content; padding: 9px 12px; border-radius: 10px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #03130a; text-decoration: none; font-size: 13px; font-weight: 800;
+    }
+    .open:hover { filter: brightness(1.08); }
+
+    .url { margin: 0; color: #64748b; font-size: 11px; word-break: break-all; line-height: 1.45; }
+
+    .block { margin-top: 2px; }
+    .block h3 {
+      margin: 0 0 6px; font-size: 12px; color: #cbd5e1;
+      text-transform: uppercase; letter-spacing: .06em;
+    }
+    .block ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+
+    details {
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 10px; background: rgba(15,23,42,.55);
+    }
+    summary { cursor: pointer; color: var(--warn); font-size: 12px; font-weight: 700; }
+    details ul { margin: 8px 0 0; padding-left: 18px; color: #cbd5e1; font-size: 12px; line-height: 1.6; }
+
+    .note { margin: auto 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+
+    .empty {
+      grid-column: 1 / -1; padding: 28px; text-align: center; color: var(--muted);
+      border: 1px dashed var(--border); border-radius: 16px;
+      background: rgba(17,24,39,.55);
+    }
+
+    footer { margin-top: 28px; color: #64748b; font-size: 12px; text-align: center; line-height: 1.6; }
+
+    @media (max-width: 640px) {
+      .hero { flex-direction: column; }
+      .hero-badge { align-self: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">DATA GITHUB • Indeks Aplikasi</p>
+        <h1>Dashboard Indeks</h1>
+        <p class="sub">
+          Semua aplikasi pembelajaran, aplikasi, kop surat, dan generator rapor
+          dari dokumen <strong>DATA GITHUB</strong> dalam satu halaman.
+        </p>
+      </div>
+      <div class="hero-badge">Single-file HTML</div>
+    </header>
+
+    <section class="stats" id="stats"></section>
+
+    <section class="toolbar">
+      <input id="search" type="search"
+        placeholder="Cari nama aplikasi, email, modul, kredensial..."
+        aria-label="Cari data" />
+      <div class="filters" id="filters"></div>
+    </section>
+
+    <main id="grid" class="grid"></main>
+
+    <footer>
+      Sumber: <strong>DATA GITHUB.pdf</strong> • Kredensial ditampilkan sesuai dokumen.
+      Jika dashboard dipublikasikan, lindungi halaman ini atau hapus kredensial sensitif.
+    </footer>
+  </div>
+
+  <script>
+    // ============================================================
+    // KONFIGURASI GAMBAR LOKAL
+    // Path relatif ("" = satu folder dengan file HTML ini).
+    // Kalau gambar ada di subfolder, ganti mis. "photoedit/" atau "./img/".
+    // JANGAN pakai "file:///C:/..." karena tidak reliabel di banyak browser.
+    // ============================================================
+    const IMG_BASE = "";
+
+    // Helper: bikin kandidat ekstensi dari sebuah nama file tanpa ekstensi.
+    // Urutan: .png, .jpg, .jpeg, .webp
+    function candidates(name) {
+      const exts = ["png", "jpg", "jpeg", "webp"];
+      return exts.map((e) => `${IMG_BASE}${name}.${e}`);
+    }
+
+    // Path gambar untuk tiap entri (cukup nama file tanpa ekstensi).
+    // Kosongkan "" kalau tidak ada gambar → tampil placeholder.
+    const data = [
+      {
+        category: "Aplikasi Pembelajaran",
+        title: "Assesment SEO dan Landing Page",
+        email: "smartmultitechsolution@gmail.com",
+        url: "https://smartmultitechsolution.github.io/Glori/",
+        image: "Landingpage",
+        creds: [],
+        modules: [],
+        note: "Pusat pembelajaran digital: assessment SEO dan landing page."
+      },
+      {
+        category: "Aplikasi Pembelajaran",
+        title: "Kumpulan Generator Konten",
+        email: "smartmultitechsolution@gmail.com",
+        url: "https://smartmultitechsolution.github.io/tools/",
+        image: "generator-konten",
+        creds: ["Pss: karya123", "Alagency1-6"],
+        modules: ["Modul Aplikasi: RUANGGURU (pss: RUANGGURU)"],
+        note: "Tools konten: generator video, artikel SEO, landing page, poster iklan, infografis, carousel."
+      },
+      {
+        category: "Aplikasi Pembelajaran",
+        title: "IKIGAI KB",
+        email: "agioeducator@gmail.com",
+        url: "https://agioeducator.github.io/ikigai-kb/",
+        image: "IKIGAI",
+        creds: [],
+        modules: [],
+        note: "IKIGAI KB / assessment digital marketing SMK Karya Bangsa."
+      },
+      {
+        category: "Aplikasi Pembelajaran",
+        title: "IKIGAI Glori",
+        email: "smartmultitechsolution@gmail.com",
+        url: "https://smartmultitechsolution.github.io/IKIGAI-Glori/",
+        image: "Assessment-seo",
+        creds: [],
+        modules: [],
+        note: "IKIGAI Glori / assessment digital marketing PKBM Global Mandiri."
+      },
+      {
+        category: "Aplikasi Pembelajaran",
+        title: "Tools Guru",
+        email: "agioeducator@gmail.com",
+        url: "https://agioeducator.github.io/Tools-guru/",
+        image: "tools-guru",
+        creds: [],
+        modules: ["RPM", "Generator Guru", "Generator Poster"],
+        note: "Dashboard generator untuk guru: RPM, Generator Guru, dan Generator Poster."
+      },
+      {
+        category: "Aplikasi",
+        title: "Generator Aplikasi",
+        email: "pasardigital12@gmal.com",
+        url: "https://agung-data.github.io/generator-applikasi/",
+        image: "generator-aplikasi",
+        creds: [],
+        modules: [],
+        note: "The Anatomy of a Prompt — generator prompt/aplikasi."
+      },
+      {
+        category: "Aplikasi",
+        title: "Laporan Kas 1A",
+        email: "esusilowati11@gmail.com",
+        url: "https://esusilowati11-glitch.github.io/laporan-kas-1a/",
+        image: "KAS-A1",
+        creds: [],
+        modules: [],
+        note: "Laporan kas, status pembayaran siswa, riwayat transaksi, dan cetak PDF."
+      },
+      {
+        category: "Aplikasi",
+        title: "Aplikasi Rumah Makan Siang-Malam",
+        email: "smartmultitechsolution@gmail.com",
+        url: "https://smartmultitechsolution.github.io/pos-siang-malam/",
+        image: "Aplikasi-rumah-makan",
+        creds: [
+          "User: admin, mulia, pelayan1, pelayan2",
+          "Pss/PIN: 1234, 1111, 2222, 3333"
+        ],
+        modules: [],
+        note: "POS Restoran Padang. Kredensial sesuai PDF; verifikasi pasangan user-PIN di aplikasi."
+      },
+      {
+        category: "Aplikasi",
+        title: "Mencari Hari Baik dan Jam Baik",
+        email: "smartmultitechsolution@gmail.com",
+        url: "https://smartmultitechsolution.github.io/mencari-hari-baik/",
+        image: "Mencari-hari-baik",
+        creds: [],
+        modules: [],
+        note: "Mencari hari baik dan bulan baik berdasarkan perhitungan ulama nusantara."
+      },
+      {
+        category: "KopSurat",
+        title: "SAP",
+        email: "pasardigital12@gmail.com",
+        url: "https://agung-data.github.io/penawaran/",
+        image: "SAP",
+        creds: [],
+        modules: [],
+        note: "Form lain surat / penawaran SAP — PT. Sinar Amartapura Persada."
+      },
+      {
+        category: "Generator Rapor",
+        title: "Bimba Raport",
+        email: "pasardigital12@gmail.com",
+        url: "https://claude.ai/artifact/3a9AewjG8BeyTXRXT6G5p9",
+        image: "Raport-Bimba",
+        creds: [],
+        modules: [],
+        note: "Generator Rapor Bimba Bintang Junior (Claude.ai artifact)."
+      },
+      {
+        category: "Generator Rapor",
+        title: "Bimba Ngaji",
+        email: "pasardigital12@gmail.com",
+        url: "https://claude.ai/artifact/4PmTCJ9SSNRHL12ABpZdrD",
+        image: "Raport-Bimba-ngaji",
+        creds: [],
+        modules: [],
+        note: "Generator Rapor Ngaji TPQ Bimba Bintang Junior (Claude.ai artifact)."
+      },
+      {
+        category: "Generator Rapor",
+        title: "Bimba Inggris",
+        email: "pasardigital12@gmail.com",
+        url: "https://agung-data.github.io/Bimba/",
+        image: "generator-raport-Bimba-ing",
+        creds: [],
+        modules: [],
+        note: "Generator Rapor Bahasa Inggris Bimba Bintang Junior."
+      },{
+        category: "Generator Rapor",
+        title: "Bimba Ngaji",
+        email: "pasardigital12@gmail.com",
+        url: "https://claude.ai/artifact/4PmTCJ9SSNRHL12ABpZdrD",
+        image: "Raport-Bimba-ngaji",
+        creds: [],
+        modules: [],
+        note: "Generator Rapor Ngaji TPQ Bimba Bintang Junior (Claude.ai artifact)."
+      },
+      {
+        category: "Aplikasi Pembelajaran",
+        title: "PWA (Progressive Wab App)",
+        email: "plafonganisa@gmail.com",
+        url: "https://plafonganisa.github.io/Edu-1/modul-semester-genap/PWA-progresiv-web-app.html",
+        image: "icon-modul-pwa",
+        creds: [],
+        modules: [],
+        note: "Modul Pembelajaran Semester Genap."
+      }
+    ];
+
+    const categories = ["Semua", ...new Set(data.map((item) => item.category))];
+    let activeCategory = "Semua";
+
+    const statsEl = document.getElementById("stats");
+    const filtersEl = document.getElementById("filters");
+    const gridEl = document.getElementById("grid");
+    const searchInput = document.getElementById("search");
+
+    function countBy(category) {
+      if (category === "Semua") return data.length;
+      return data.filter((item) => item.category === category).length;
+    }
+
+    function renderStats() {
+      const categoryStats = categories
+        .filter((cat) => cat !== "Semua")
+        .map((cat) => `
+          <div class="stat">
+            <b>${countBy(cat)}</b>
+            <span>${cat}</span>
+          </div>
+        `).join("");
+
+      statsEl.innerHTML = `
+        <div class="stat">
+          <b>${data.length}</b>
+          <span>Total entri</span>
+        </div>
+        ${categoryStats}
+      `;
+    }
+
+    function renderFilters() {
+      filtersEl.innerHTML = categories
+        .map((cat) => `
+          <button
+            class="filter ${cat === activeCategory ? "active" : ""}"
+            data-cat="${cat}"
+            type="button"
+          >
+            ${cat} <span>${countBy(cat)}</span>
+          </button>
+        `).join("");
+    }
+
+    // ============================================================
+    // LOGIKA THUMBNAIL DENGAN FALLBACK MULTI-EKSTENSI
+    // ============================================================
+    function thumbHTML(item) {
+      if (!item.image) {
+        return `
+          <div class="thumb-wrap">
+            <div class="thumb-fallback">Belum ada gambar</div>
+          </div>
+        `;
+      }
+
+      const list = candidates(item.image);
+      return `
+        <div class="thumb-wrap">
+          <img
+            class="thumb"
+            src="${list[0]}"
+            alt="${item.title}"
+            loading="lazy"
+            data-candidates='${JSON.stringify(list)}'
+            data-idx="0"
+            onerror="tryNextThumb(this)"
+          />
+        </div>
+      `;
+    }
+
+    // Dipanggil otomatis saat gambar gagal dimuat → coba ekstensi berikutnya.
+    function tryNextThumb(img) {
+      const list = JSON.parse(img.dataset.candidates);
+      const nextIdx = Number(img.dataset.idx) + 1;
+
+      if (nextIdx < list.length) {
+        img.dataset.idx = String(nextIdx);
+        img.src = list[nextIdx];
+      } else {
+        // Semua kandidat gagal → ganti dengan placeholder.
+        const wrap = img.parentElement;
+        wrap.innerHTML = `<div class="thumb-fallback">
+          Gambar tidak ditemukan<br><small>${img.alt}</small>
+        </div>`;
+      }
+    }
+    // Expose ke global supaya bisa dipanggil dari atribut onerror.
+    window.tryNextThumb = tryNextThumb;
+
+    function cardHTML(item) {
+      const number = data.indexOf(item) + 1;
+
+      const modulesHTML = item.modules && item.modules.length
+        ? `
+          <div class="block">
+            <h3>Modul</h3>
+            <ul>${item.modules.map((mod) => `<li>${mod}</li>`).join("")}</ul>
+          </div>
+        ` : "";
+
+      const credsHTML = item.creds && item.creds.length
+        ? `
+          <details>
+            <summary>Kredensial / Akses</summary>
+            <ul>${item.creds.map((cred) => `<li>${cred}</li>`).join("")}</ul>
+          </details>
+        ` : "";
+
+      return `
+        <article class="card">
+          ${thumbHTML(item)}
+
+          <div class="card-top">
+            <span class="badge">${item.category}</span>
+            <span class="num">#${String(number).padStart(2, "0")}</span>
+          </div>
+
+          <h2>${item.title}</h2>
+
+          <p class="email"><strong>Email:</strong> ${item.email}</p>
+
+          <a class="open" href="${item.url}" target="_blank" rel="noopener noreferrer">
+            Buka Aplikasi ↗
+          </a>
+
+          <p class="url">${item.url}</p>
+
+          ${modulesHTML}
+          ${credsHTML}
+
+          <p class="note">${item.note}</p>
+        </article>
+      `;
+    }
+
+    function render() {
+      const query = searchInput.value.trim().toLowerCase();
+
+      const filtered = data.filter((item) => {
+        const categoryOK =
+          activeCategory === "Semua" || item.category === activeCategory;
+
+        const haystack = [
+          item.category, item.title, item.email, item.url, item.note,
+          ...(item.creds || []), ...(item.modules || [])
+        ].join(" ").toLowerCase();
+
+        return categoryOK && haystack.includes(query);
+      });
+
+      gridEl.innerHTML = filtered.length
+        ? filtered.map(cardHTML).join("")
+        : `<div class="empty">Tidak ada data yang cocok dengan pencarian/filter.</div>`;
+    }
+
+    filtersEl.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-cat]");
+      if (!button) return;
+
+      activeCategory = button.dataset.cat;
+      renderFilters();
+      render();
+    });
+
+    searchInput.addEventListener("input", render);
+
+    renderStats();
+    renderFilters();
+    render();
+  </script>
+</body>
+</html>
